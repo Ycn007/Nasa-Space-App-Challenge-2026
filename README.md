@@ -9,10 +9,19 @@ A NASA Space Apps Challenge entry for <i>Build a Junior Astronaut Mission Traine
 
 <p align="center"><img src="docs/screenshots/menu.png" width="720" alt="Title screen"></p>
 
-## Team
+## Team & My Contributions
 
-- Salah Zeghdani
+- **Salah Zeghdani**
+- **Benamara Yacine Samy Ibrahim**
+- **Amine Mohamed Koulache**
+- **Amine Mohamed Boucha**
 
+### Role & Contributions (Benamara Yacine Samy Ibrahim)
+- **UI/UX Design & Interface Systems:** Designed and refined the in-game HUD, task panels, upgrade card layouts, and cross-platform control ergonomics (desktop keyboard and mobile touch inputs) to keep resource trade-offs intuitive for younger learners.
+- **Game Scripting & Narrative Flow:** Co-wrote the commander's log tutorial progression, station science prompts, and field notes connecting gameplay mechanics to real NASA lunar mission concepts (electrolysis, ISRU, and photovoltaics).
+- **Gameplay Programming (GDScript):** Contributed to Godot 4.x gameplay and UI scripts (`scripts/colony/` and `scripts/ui/`), interactive workstation logic, and playtesting/balancing.
+
+   
 ## The challenge
 
 > Space-themed STEM content often oversimplifies the engineering trade-offs that define a real mission, or presents them at a level too complex to hold a young learner's attention. Design and build an interactive game or app that lets students run a lunar or Martian outpost, balancing competing demands like life support, radiation shielding, power, and food production, so they experience firsthand the decisions that determine whether a mission fails or succeeds.
