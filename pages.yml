@@ -1,0 +1,98 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+env:
+  GODOT_VERSION: 4.7.2
+  EM_VERSION: 4.0.11
+  # Slim web engine: 2D only, size-optimized, just the modules the game uses.
+  # Bump TEMPLATE_REV after changing these so the cached template gets rebuilt.
+  TEMPLATE_REV: 3
+  SCONS_FLAGS: >-
+    platform=web target=template_release threads=no production=yes optimize=size_extra
+    disable_3d=yes disable_advanced_gui=yes
+    modules_enabled_by_default=no
+    module_gdscript_enabled=yes module_freetype_enabled=yes module_text_server_fb_enabled=yes
+    module_godot_physics_2d_enabled=yes module_noise_enabled=yes module_svg_enabled=yes
+    module_webp_enabled=yes
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache slim web template
+        id: template
+        uses: actions/cache@v4
+        with:
+          path: template/web_release.zip
+          key: web-template-${{ env.GODOT_VERSION }}-${{ env.EM_VERSION }}-${{ env.TEMPLATE_REV }}
+
+      - name: Check out Godot source
+        if: steps.template.outputs.cache-hit != 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: godotengine/godot
+          ref: ${{ env.GODOT_VERSION }}-stable
+          path: godot-src
+
+      - name: Set up Emscripten
+        if: steps.template.outputs.cache-hit != 'true'
+        uses: emscripten-core/setup-emsdk@v16
+        with:
+          version: ${{ env.EM_VERSION }}
+
+      - name: Build slim web template
+        if: steps.template.outputs.cache-hit != 'true'
+        run: |
+          pip install scons
+          cd godot-src
+          scons $SCONS_FLAGS -j$(nproc)
+          mkdir -p ../template
+          cp bin/godot.web.template_release.wasm32.nothreads.zip ../template/web_release.zip
+
+      - name: Install Godot
+        run: |
+          base=https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable
+          wget -q $base/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip
+          unzip -q Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip
+          mv Godot_v${GODOT_VERSION}-stable_linux.x86_64 /usr/local/bin/godot
+
+      - name: Export Web build
+        run: |
+          # keep the engine source and template out of the game's resources
+          for d in godot-src template; do [ -d $d ] && touch $d/.gdignore; done
+          sed -i "s#^\[preset.0.options\]#[preset.0.options]\ncustom_template/release=\"$PWD/template/web_release.zip\"#" export_presets.cfg
+          mkdir -p build/web
+          godot --headless --import --path . || true
+          godot --headless --path . --export-release "Web" build/web/index.html
+          test -f build/web/index.html
+          cp docs/og-image.png build/web/
+          ls -la build/web
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/web
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
