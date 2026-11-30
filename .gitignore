@@ -1,0 +1,16 @@
+# Godot 4+ specific ignores
+.godot/
+/android/
+
+.local/
+
+# art-src: local reference images (third-party), python env, generated previews
+art-src/reference/
+__pycache__/
+art-src/**/*.png
+art-src/**/*.gif
+art-src/.venv/
+art-src/**/*.dom
+
+/build/
+!art-src/pixel/character_sprite.png
